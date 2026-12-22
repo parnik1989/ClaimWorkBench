@@ -1,0 +1,1 @@
+Append a dated entry to AI_WORKING_JOURNAL.md for every discussion in this repository. Summarize user requests and follow-ups, assistant answers, decisions, edits, verification results and unresolved issues. Keep earlier entries intact and omit secrets.
