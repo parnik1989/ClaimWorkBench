@@ -1,4 +1,5 @@
 plugins {
+    id 'org.openapi.generator' version '7.14.0'
     id 'java'
     id 'org.springframework.boot' version '4.1.1'
 }
@@ -24,3 +25,39 @@ dependencies {
 }
 
 test { useJUnitPlatform() }
+
+def spec = file('../openapi/openapi.yml').absolutePath
+def javaModels = layout.buildDirectory.dir('generated/models')
+def tsModels = layout.buildDirectory.dir('generated/typescript')
+def generate = org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+
+tasks.register('generateJavaModels', generate) {
+    generatorName.set('spring')
+    inputSpec.set(spec)
+    outputDir.set(javaModels.get().asFile.absolutePath)
+    modelPackage.set('com.claimsworkbench.model')
+    globalProperties.set([models: '', modelDocs: 'false', modelTests: 'false'])
+    configOptions.set([useSpringBoot3: 'true', openApiNullable: 'false',
+                       documentationProvider: 'none', annotationLibrary: 'none',
+                       hideGenerationTimestamp: 'true'])
+    cleanupOutput.set(true)
+}
+
+sourceSets.main.java.srcDir(javaModels.map { it.dir('src/main/java') })
+compileJava.dependsOn 'generateJavaModels'
+
+tasks.register('generateTsModels', generate) {
+    generatorName.set('typescript-angular')
+    inputSpec.set(spec)
+    outputDir.set(tsModels.get().asFile.absolutePath)
+    globalProperties.set([models: '', modelDocs: 'false', modelTests: 'false'])
+    configOptions.set([stringEnums: 'true'])
+    cleanupOutput.set(true)
+}
+
+tasks.register('syncFrontendModels', Sync) {
+    dependsOn 'generateTsModels'
+    from tsModels.map { it.dir('model') }
+    into '../frontend/src/app/generated/models'
+    filter { line -> line.stripTrailing() }
+}
