@@ -1,14 +1,8 @@
-<main>
-  <small>LOCAL DEVELOPMENT</small>
-  <h1>Claims Workbench</h1>
-  <mat-card appearance="outlined">
-    <section>
-      <h2>Backend health</h2>
-      <code>/actuator/health</code>
-    </section>
-    <strong role="status" [class.up]="status() === 'UP'">{{ status() }}</strong>
-    <button matButton="outlined" (click)="refresh()" [disabled]="status() === 'Checking…'">
-      Refresh
-    </button>
-  </mat-card>
-</main>
+<header><div class="bar">
+  <span class="brand"><b>✓</b> Claims Workbench</span>
+  <button matButton (click)="refresh()" title="Refresh backend health">
+    Backend <span role="status" [class.up]="status() === 'UP'">{{ status() }}</span>
+  </button>
+  <span class="user">Meera Shah</span>
+</div></header>
+<main><router-outlet /></main>

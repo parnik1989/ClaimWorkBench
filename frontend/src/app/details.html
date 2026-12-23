@@ -1,0 +1,62 @@
+<div class="heading">
+  <a routerLink="/" queryParamsHandling="preserve">← My claims</a>
+  <button matButton="outlined" [disabled]="busy()" (click)="refresh()">↻ Refresh</button>
+</div>
+@if (error()) { <p role="alert">{{error()}}</p> }
+@if (busy()) { <p role="status">Updating claim data…</p> }
+@if (claim(); as c) {
+  <h1>{{c.claimNumber}} · {{c.claimantName}}</h1>
+  <p><span class="badge" [attr.data-state]="c.status">{{c.status.replace('_',' ')}}</span>
+    {{c.priority}} priority · {{c.claimType}} · {{c.policyNumber}} · {{c.adjuster.name}}</p>
+  <p>Incident {{c.incidentDate | date}} · Reported {{c.reportedDate | date}} · {{c.description}}</p>
+  <div class="metrics">
+    <section>Estimated cost<strong>{{c.financials.estimatedTotalCost | currency:'INR':'symbol':'1.2-2':'en-IN'}}</strong></section>
+    <section>Total paid<strong>{{c.financials.totalPaid | currency:'INR':'symbol':'1.2-2':'en-IN'}}</strong></section>
+    <section class="accent">Outstanding liability<strong>{{c.financials.outstandingLiability | currency:'INR':'symbol':'1.2-2':'en-IN'}}</strong></section>
+  </div>
+  @if (c.allowedActions.length) {
+    <section>
+      <div class="actions">
+        @for (key of c.allowedActions; track key) {
+          <button matButton="outlined" [disabled]="busy()" (click)="select(key)">{{labels[key]}}</button>
+        }
+      </div>
+      @if (action) {
+        <form ngNativeValidate (submit)="$event.preventDefault(); submit(c)">
+          @if (action === 'RECORD_PAYMENT' || action === 'REVISE_ESTIMATE') {
+            <label>Amount (₹)<input [formControl]="amount" inputmode="decimal" required pattern="(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?"></label>
+          }
+          @if (action === 'RECORD_PAYMENT') {
+            <label>Payment date<input type="date" [formControl]="date" required></label>
+          }
+          <label>{{action === 'ADD_NOTE' ? 'Note' : action === 'RECORD_PAYMENT' ? 'Reference' : 'Reason'}}
+            <input [formControl]="text" [required]="['ADD_NOTE','RECORD_PAYMENT','REVISE_ESTIMATE','REJECTED'].includes(action)"
+              [attr.maxlength]="action === 'RECORD_PAYMENT' ? 100 : action === 'ADD_NOTE' ? 4000 : 1000">
+          </label>
+          <button matButton="filled" [disabled]="busy()">Confirm · {{labels[action]}}</button>
+          <button matButton type="button" [disabled]="busy()" (click)="select('')">Cancel</button>
+        </form>
+      }
+    </section>
+  }
+  @if (history(); as h) {
+    <div class="history">
+      <section><h2>Payments</h2>
+        @for (p of h.payments; track p.id) {
+          <p>{{p.amount | currency:'INR':'symbol':'1.2-2':'en-IN'}} · {{p.reference}}<br>{{p.paymentDate | date}}</p>
+        } @empty { {{h.payments ? 'No payments recorded' : 'Payments unavailable'}} }
+      </section>
+      <section><h2>Notes</h2>
+        @for (n of h.notes; track n.id) {
+          <p>{{n.content}}<br>{{n.createdAt | date:'short'}}</p>
+        } @empty { {{h.notes ? 'No notes yet' : 'Notes unavailable'}} }
+      </section>
+      <section><h2>Activity</h2>
+        @for (a of h.activities; track a.id) {
+          <p>{{a.action.replaceAll('_',' ')}} · {{a.createdAt | date:'short'}}<br>
+            @if (a.previousValue) { {{a.previousValue}} → } {{a.newValue}} {{a.reason}}</p>
+        } @empty { {{h.activities ? 'No activity' : 'Activity unavailable'}} }
+      </section>
+    </div>
+  }
+}

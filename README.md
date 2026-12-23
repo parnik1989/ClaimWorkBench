@@ -1,6 +1,6 @@
 # Claims Workbench
 
-Local full-stack smoke test. No claims workflows or persistent data yet.
+Local Spring Boot and Angular claims demo with 12 synthetic claims and one simulated adjuster. Use sample data only. There is no authentication, payment processing, messaging or document processing.
 
 ## Prerequisites
 
@@ -25,9 +25,30 @@ npm ci
 npm start
 ```
 
-Open [Claims Workbench](http://localhost:4200). The Angular 21 Material page requests [proxied health](http://localhost:4200/actuator/health) on load and on Refresh. Expect UP. Stop the backend and refresh to check Unavailable. Restart it and refresh to recover. Stop each server with Ctrl+C.
+Open [Claims Workbench](http://localhost:4200). The header checks [backend health](http://localhost:4200/actuator/health). The Angular development proxy routes both /actuator/health and /api/** to Spring Boot. Stop each server with Ctrl+C.
 
-The development proxy in frontend/proxy.conf.json forwards only the health path. A deployed build would need equivalent routing.
+## Try the workflow
+
+1. A fresh dashboard shows nine active claims and ₹17,25,000 outstanding. Search by claimant, policy or claim number. Use column headings to sort. Summary cards cover all filtered results across pages.
+2. Open CLM-1003. The estimate is ₹1,00,000 and the recorded payments total ₹25,000. Record an already completed payment of ₹123.45 with a date and reference. Expect ₹74,876.55 outstanding. Return to the dashboard to check the exposure change.
+3. Open CLM-1001, start review, revise its estimate with a reason and approve or reject it. Rejection releases the estimate. Approved claims can settle once fully paid. Closed claims are read-only.
+4. To see a conflict, open the same editable claim in two tabs. Add a note in one, then submit a change in the other. Refresh and review the latest figures before resubmitting.
+
+## API
+
+See [OpenAPI](openapi/openapi.yml) for request and response schemas. All operations are synchronous. The dashboard accepts search, status, priority, claimType, sort, page (zero-based) and size (1–100).
+
+| Method | Path relative to /api/v1/claims | Purpose |
+|---|---|---|
+| GET | (base) | Filtered queue and summary |
+| GET | /{id} | Detail and allowed actions |
+| POST | /{id}/transitions | Change lifecycle stage |
+| PATCH | /{id}/estimate | Revise expected total cost |
+| GET, POST | /{id}/payments | List or record completed payments |
+| GET, POST | /{id}/notes | Read or add notes |
+| GET | /{id}/activities | Review history |
+
+Every write supplies the claim version and returns the updated claim. A stale version returns 409. Invalid business actions return 422. Supply a UUID Idempotency-Key header on payment submissions. Reuse it for the same payment after an uncertain outcome. A matching replay returns the current claim without recording a second payment. The browser retains the key while the same form remains open. Check history before starting a new form after a timeout.
 
 ## Verify from the repository root
 
@@ -38,19 +59,19 @@ curl -fsS http://127.0.0.1:8080/actuator/health
 curl -fsS http://localhost:4200/actuator/health
 ```
 
-Run the builds before starting the servers. Run both curl commands while the servers are running. The Java test starts its own HTTP server on a random port. The Angular test mocks health responses and a network failure.
+Run the builds before starting the servers. Run both curl commands while the servers are running. The Java test starts its own HTTP server on a random port. Angular tests mock health and payment requests, including retry and conflict handling. The backend HTTP tests cover dashboard queries, lifecycle rules, concurrency and payment replay.
 
 See [AI Working Journal](AI_WORKING_JOURNAL.md) for discussion notes and verification history.
 
 ## Claim models and H2 tables
 
-Edit [the OpenAPI schema](openapi/openapi.yml) to change the shared models. Java DTOs are regenerated under backend/build/generated/models during compilation. Angular models live in frontend/src/app/generated/models so the frontend can build independently. Regenerate them after schema changes and include the resulting files with the schema change.
+Edit [the OpenAPI schema](openapi/openapi.yml) to change the shared models. Java interfaces and DTOs are regenerated under backend/build/generated/models during compilation. The Angular client and models live in frontend/src/app/generated so the frontend can build independently. Regenerate them after schema changes and include the resulting files with the schema change.
 
 ```sh
 (cd backend && ./gradlew clean syncFrontendModels build)
 (cd frontend && ./node_modules/.bin/tsc --noEmit -p tsconfig.app.json && npm run build)
 ```
 
-The sync task replaces the contents of the generated models directory. Keep handwritten files elsewhere.
+The sync task replaces the contents of the frontend/src/app/generated directory. Keep handwritten files elsewhere.
 
-JPA creates adjusters, claims, payments, claim_notes and claim_activities in the in-memory H2 database on startup. Data resets on restart. Only tests populate records at this stage. The database stores INR amounts as DECIMAL(19,2) and the contract uses decimal strings. Total paid and outstanding liability are derived fields reserved for the API phase.
+JPA creates adjusters, claims, payments, claim_notes and claim_activities in the in-memory H2 database on startup. Data resets on restart. Startup loads synthetic records. The database stores INR amounts as DECIMAL(19,2) and the contract uses decimal strings. Total paid is summed from payment records. Outstanding liability equals estimated cost minus total paid.

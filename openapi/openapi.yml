@@ -3,7 +3,182 @@ info:
   title: Claims Workbench
   version: 0.1.0
   description: All monetary amounts are INR decimal strings with two fractional digits.
-paths: {}
+paths:
+  /api/v1/claims:
+    get:
+      tags: [Claims]
+      operationId: listClaims
+      parameters:
+        - {in: query, name: search, schema: {type: string, maxLength: 120}}
+        - {in: query, name: status, schema: {$ref: '#/components/schemas/ClaimStatus'}}
+        - {in: query, name: priority, schema: {$ref: '#/components/schemas/Priority'}}
+        - {in: query, name: claimType, schema: {type: string, maxLength: 60}}
+        - {in: query, name: sort, schema: {type: string, default: 'updatedAt,desc', description: 'Column followed by comma and asc or desc'}}
+        - {in: query, name: page, schema: {type: integer, minimum: 0, default: 0}}
+        - {in: query, name: size, schema: {type: integer, minimum: 1, maximum: 100, default: 10}}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClaimPage'}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+  /api/v1/claims/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    get:
+      tags: [Claims]
+      operationId: getClaim
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Claim'}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+  /api/v1/claims/{id}/transitions:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    post:
+      tags: [Claims]
+      operationId: transition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransitionRequest'}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Claim'}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+  /api/v1/claims/{id}/estimate:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    patch:
+      tags: [Claims]
+      operationId: reviseEstimate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EstimateRequest'}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Claim'}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+  /api/v1/claims/{id}/payments:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    get:
+      tags: [Claims]
+      operationId: listPayments
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Payment'}}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+    post:
+      tags: [Claims]
+      operationId: recordPayment
+      parameters:
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PaymentRequest'}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Claim'}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+  /api/v1/claims/{id}/notes:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    get:
+      tags: [Claims]
+      operationId: listNotes
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ClaimNote'}}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+    post:
+      tags: [Claims]
+      operationId: addNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteRequest'}
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Claim'}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
+  /api/v1/claims/{id}/activities:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64, minimum: 1}}
+    get:
+      tags: [Claims]
+      operationId: listActivities
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ClaimActivity'}}
+        default:
+          description: Invalid input (400), missing claim (404), conflict (409) or business rule violation (422)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/ApiProblem'}
 components:
   schemas:
     ClaimStatus:
@@ -31,7 +206,7 @@ components:
         outstandingLiability: *money
     Claim:
       type: object
-      required: [id, claimNumber, policyNumber, claimantName, claimType, incidentDate, reportedDate, status, priority, adjuster, financials, version, updatedAt]
+      required: [id, claimNumber, policyNumber, claimantName, claimType, incidentDate, reportedDate, status, priority, adjuster, financials, version, updatedAt, allowedActions]
       properties:
         id: *id
         claimNumber: {type: string, maxLength: 40}
@@ -45,7 +220,8 @@ components:
         priority: {$ref: '#/components/schemas/Priority'}
         adjuster: {$ref: '#/components/schemas/Adjuster'}
         financials: {$ref: '#/components/schemas/ClaimFinancials'}
-        version: {type: integer, format: int64, minimum: 0}
+        version: &version {type: integer, format: int64, minimum: 0}
+        allowedActions: {type: array, items: {type: string}}
         updatedAt: &timestamp {type: string, format: date-time}
     Payment:
       type: object
@@ -54,7 +230,7 @@ components:
       properties:
         id: *id
         claimId: *id
-        amount:
+        amount: &amount
           type: string
           pattern: '^(?!0\.00$)(0|[1-9][0-9]{0,16})\.[0-9]{2}$'
         paymentDate: {type: string, format: date}
@@ -80,3 +256,56 @@ components:
         newValue: {type: string}
         reason: {type: string, maxLength: 1000}
         createdAt: *timestamp
+    ClaimPage:
+      type: object
+      required: [items, summary, page, size, totalElements, totalPages, asOf]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Claim'}}
+        summary: {$ref: '#/components/schemas/Summary'}
+        page: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer}
+        totalPages: {type: integer}
+        asOf: *timestamp
+    Summary:
+      type: object
+      required: [activeClaims, underReview, highPriority, outstandingExposure]
+      properties:
+        activeClaims: {type: integer}
+        underReview: {type: integer}
+        highPriority: {type: integer}
+        outstandingExposure: {type: string}
+    TransitionRequest:
+      type: object
+      required: [targetStatus, version]
+      properties:
+        targetStatus: {$ref: '#/components/schemas/ClaimStatus'}
+        reason: {type: string, maxLength: 1000}
+        version: *version
+    EstimateRequest:
+      type: object
+      required: [estimatedTotalCost, reason, version]
+      properties:
+        estimatedTotalCost: *money
+        reason: {type: string, minLength: 1, maxLength: 1000}
+        version: *version
+    PaymentRequest:
+      type: object
+      required: [amount, paymentDate, reference, version]
+      properties:
+        amount: *amount
+        paymentDate: {type: string, format: date}
+        reference: {type: string, minLength: 1, maxLength: 100}
+        version: *version
+    NoteRequest:
+      type: object
+      required: [content, version]
+      properties:
+        content: {type: string, minLength: 1, maxLength: 4000}
+        version: *version
+    ApiProblem:
+      type: object
+      required: [status, detail]
+      properties:
+        status: {type: integer}
+        detail: {type: string}

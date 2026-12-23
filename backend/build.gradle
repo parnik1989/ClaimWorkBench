@@ -36,8 +36,9 @@ tasks.register('generateJavaModels', generate) {
     inputSpec.set(spec)
     outputDir.set(javaModels.get().asFile.absolutePath)
     modelPackage.set('com.claimsworkbench.model')
-    globalProperties.set([models: '', modelDocs: 'false', modelTests: 'false'])
-    configOptions.set([useSpringBoot3: 'true', openApiNullable: 'false',
+    apiPackage.set('com.claimsworkbench.api')
+    globalProperties.set([apis: '', models: '', modelDocs: 'false', modelTests: 'false'])
+    configOptions.set([useTags: 'true', interfaceOnly: 'true', skipDefaultInterface: 'true', useSpringBoot3: 'true', openApiNullable: 'false',
                        documentationProvider: 'none', annotationLibrary: 'none',
                        hideGenerationTimestamp: 'true'])
     cleanupOutput.set(true)
@@ -50,14 +51,14 @@ tasks.register('generateTsModels', generate) {
     generatorName.set('typescript-angular')
     inputSpec.set(spec)
     outputDir.set(tsModels.get().asFile.absolutePath)
-    globalProperties.set([models: '', modelDocs: 'false', modelTests: 'false'])
-    configOptions.set([stringEnums: 'true'])
+    configOptions.set([stringEnums: 'true', ngVersion: '21.0.0', providedIn: 'root'])
     cleanupOutput.set(true)
 }
 
 tasks.register('syncFrontendModels', Sync) {
     dependsOn 'generateTsModels'
-    from tsModels.map { it.dir('model') }
-    into '../frontend/src/app/generated/models'
+    from tsModels
+    include '**/*.ts'
+    into '../frontend/src/app/generated'
     filter { line -> line.stripTrailing() }
 }

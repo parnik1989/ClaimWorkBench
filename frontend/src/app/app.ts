@@ -1,13 +1,12 @@
+import { RouterOutlet } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 
 @Component({
   selector: 'app-root',
-  imports: [MatCardModule, MatButtonModule],
+  imports: [RouterOutlet, MatButtonModule],
   templateUrl: './app.html',
-  styleUrl: './app.css',
 })
 export class App {
   private readonly http = inject(HttpClient);

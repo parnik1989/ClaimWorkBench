@@ -50,6 +50,14 @@ public class ClaimEntity {
     @Column(nullable = false, precision = 19, scale = 2, check = @CheckConstraint(constraint = "estimated_total_cost >= 0"))
     private BigDecimal estimatedTotalCost;
 
+    @org.hibernate.annotations.Formula("(select coalesce(sum(p.amount), 0.00) from payments p where p.claim_id = id)")
+    private BigDecimal totalPaid;
+
+    public BigDecimal getTotalPaid() { return totalPaid; }
+    public void changeStatus(ClaimStatus status) { this.status = status; }
+    public void reviseEstimate(BigDecimal estimate) { estimatedTotalCost = estimate; }
+    public void touch() { updatedAt = Instant.now(); }
+
     @Version
     @Column(nullable = false)
     private long version;

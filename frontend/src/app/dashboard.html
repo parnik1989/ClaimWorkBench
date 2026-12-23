@@ -1,0 +1,51 @@
+<div class="heading"><h1>My claims</h1>
+  <button matButton="outlined" (click)="reload.next()" [disabled]="loading()">↻ Refresh</button>
+</div>
+@if (failed()) { <p role="alert">Could not load claims. Any results below are from the previous request. Refresh to retry.</p> }
+@if (loading()) { <p role="status">Loading claims…</p> }
+@if (data(); as d) {
+  <div class="metrics">
+    <section>Active claims<strong>{{d.summary.activeClaims}}</strong></section>
+    <section>Under review<strong>{{d.summary.underReview}}</strong></section>
+    <section>High priority<strong>{{d.summary.highPriority}}</strong></section>
+    <section class="accent">Outstanding exposure<strong>{{d.summary.outstandingExposure | currency:'INR':'symbol':'1.2-2':'en-IN'}}</strong></section>
+  </div>
+}
+<section class="queue">
+  <div class="filters">
+    <input type="search" aria-label="Search claims" placeholder="Claim, policy or claimant" maxlength="120"
+      [value]="filters['search'] || ''" (input)="searches.next($any($event.target).value)">
+    @for (filter of [{key:'status', label:'statuses', options:statuses},
+      {key:'priority', label:'priorities', options:priorities},
+      {key:'claimType', label:'types', options:['Motor','Property','Health']}]; track filter.key) {
+      <select [attr.aria-label]="filter.key" (change)="filterBy(filter.key, $any($event.target).value)">
+        <option value="">All {{filter.label}}</option>
+        @for (v of filter.options; track v) {
+          <option [value]="v" [selected]="filters[filter.key] === v">{{v.replace('_',' ')}}</option>
+        }
+      </select>
+    }
+    <a matButton routerLink="/">Clear</a>
+  </div>
+  @if (data(); as d) {
+    <div class="scroll"><table>
+      <thead><tr>@for (col of columns; track col[0]) {
+        <th><button (click)="sort(col[0])">{{col[1]}} {{direction(col[0])}}</button></th>
+      }</tr></thead>
+      <tbody>@for (c of d.items; track c.id) {
+        <tr><td><a [routerLink]="['/claims',c.id]" queryParamsHandling="preserve">{{c.claimNumber}}</a></td>
+          <td>{{c.claimantName}}</td><td>{{c.claimType}}</td>
+          <td><span class="badge" [attr.data-state]="c.status">{{c.status.replace('_',' ')}}</span></td>
+          <td [class.high]="c.priority === 'HIGH'">{{c.priority}}</td>
+          <td>{{c.financials.outstandingLiability | currency:'INR':'symbol':'1.2-2':'en-IN'}}</td>
+          <td>{{c.updatedAt | date:'d MMM, HH:mm'}}</td></tr>
+      } @empty { <tr><td colspan="7">No matching claims. Clear the filters to see all claims.</td></tr> }
+      </tbody>
+    </table></div>
+    <footer>{{d.totalElements}} results · Updated {{d.asOf | date:'HH:mm:ss'}}
+      <button matButton (click)="change({page:d.page-1})" [disabled]="!d.page">Previous</button>
+      {{d.page+1}} / {{d.totalPages || 1}}
+      <button matButton (click)="change({page:d.page+1})" [disabled]="d.page+1 >= d.totalPages">Next</button>
+    </footer>
+  }
+</section>
