@@ -21,6 +21,15 @@ public class ClaimNoteEntity {
     @Column(nullable = false, length = 4000)
     private String content;
 
+    @Column(length = 120)
+    private String repairerName;
+
+    @Embeddable
+    public record Attachment(String fileName, Long sizeBytes, String mediaType) {}
+
+    @Embedded
+    private Attachment attachment;
+
     @org.hibernate.annotations.CreationTimestamp
     @Column(nullable = false)
     private Instant createdAt;
@@ -30,11 +39,20 @@ public class ClaimNoteEntity {
     public ClaimNoteEntity(ClaimEntity claim,
             AdjusterEntity author,
             String content) {
+        this(claim, author, content, null, null);
+    }
+
+    public ClaimNoteEntity(ClaimEntity claim, AdjusterEntity author, String content,
+                           String repairerName, Attachment attachment) {
+        this.repairerName = repairerName;
+        this.attachment = attachment;
         this.claim = claim;
         this.author = author;
         this.content = content;
     }
 
+    public String getRepairerName() { return repairerName; }
+    public Attachment getAttachment() { return attachment; }
     public Long getId() { return id; }
     public ClaimEntity getClaim() { return claim; }
     public AdjusterEntity getAuthor() { return author; }

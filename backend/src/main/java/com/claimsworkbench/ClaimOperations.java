@@ -97,8 +97,14 @@ class ClaimOperations {
     public Claim addNote(Long id, NoteRequest request) {
         var c = edit(id, request.getVersion(), "ADD_NOTE");
         require(!request.getContent().isBlank(), "Enter a note");
-        notes.save(new ClaimNoteEntity(c, c.getAdjuster(), request.getContent()));
-        return save(c, "ADD_NOTE", null, null, null);
+        var repairer = request.getRepairerName();
+        require(repairer == null || !repairer.isBlank(), "Enter a repairer name or omit it");
+        var file = request.getAttachment();
+        require(file == null || !file.getFileName().isBlank(), "Enter a file name");
+        var attachment = file == null ? null : new ClaimNoteEntity.Attachment(
+                file.getFileName(), file.getSizeBytes(), file.getMediaType());
+        notes.save(new ClaimNoteEntity(c, c.getAdjuster(), request.getContent(), repairer, attachment));
+        return save(c, "ADD_NOTE", null, file == null ? null : file.getFileName(), repairer);
     }
 
     public Claim getClaim(Long id) { return ClaimView.map(load(id)); }
@@ -111,8 +117,15 @@ class ClaimOperations {
 
     public List<ClaimNote> listNotes(Long id) {
         load(id);
-        return notes.findByClaimIdOrderByIdDesc(id).stream().map(n -> new ClaimNote(n.getId(), id,
-                n.getAuthor().getId(), n.getContent(), n.getCreatedAt().atOffset(ZoneOffset.UTC))).toList();
+        return notes.findByClaimIdOrderByIdDesc(id).stream().map(n -> {
+            var note = new ClaimNote(n.getId(), id, n.getAuthor().getId(), n.getContent(),
+                    n.getCreatedAt().atOffset(ZoneOffset.UTC)).repairerName(n.getRepairerName());
+            var file = n.getAttachment();
+            if (file != null) {
+                note.attachment(new AttachmentMetadata(file.fileName(), file.sizeBytes()).mediaType(file.mediaType()));
+            }
+            return note;
+        }).toList();
     }
 
     public List<ClaimActivity> listActivities(Long id) {

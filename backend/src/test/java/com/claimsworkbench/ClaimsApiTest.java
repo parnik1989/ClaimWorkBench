@@ -38,6 +38,12 @@ class ClaimsApiTest {
         assertThat(result.at("/summary/outstandingExposure").asString()).isEqualTo("600000.00");
         assertThat(get("?search=amit&priority=LOW&claimType=Motor")).contains("CLM-1001");
         assertThat(get("?search=missing")).contains("\"outstandingExposure\":\"0.00\"");
+        for (String type : java.util.List.of("Motor", "Property")) {
+            var filtered = json.readTree(get("?claimType=" + type));
+            assertThat(filtered.get("totalElements").asInt()).isEqualTo(6);
+            for (var row : filtered.get("items")) assertThat(row.get("claimType").asString()).isEqualTo(type);
+        }
+        call("?claimType=Health", null, null, 400);
         call("?size=0", null, null, 400);
         call("?sort=bad", null, null, 400);
         call("/9999", null, null, 404);
@@ -98,5 +104,22 @@ class ClaimsApiTest {
         assertThat(get(id)).contains("\"outstandingLiability\":\"15000.00\"");
         assertThat(json.readTree(get(id + "/payments")).size()).isEqualTo(2);
         assertThat(json.readTree(get(id + "/activities")).size()).isEqualTo(2);
+    }
+
+    @Test
+    void recordsRepairerContactAndAttachmentMetadata() throws Exception {
+        var id = "/" + json.readTree(get("?search=CLM-1001")).at("/items/0/id").asLong();
+        var body = """
+                {"version":0,"content":"Estimate received by phone","repairerName":"Example Garage",
+                 "attachment":{"fileName":"estimate.pdf","sizeBytes":1250,"mediaType":"application/pdf"}}
+                """;
+        call(id + "/notes", body.replace("1250","-1"), null, 400);
+        call(id + "/notes", body, null, 200);
+        var notes = json.readTree(get(id + "/notes"));
+        assertThat(notes.size()).isEqualTo(1);
+        assertThat(notes.at("/0/repairerName").asString()).isEqualTo("Example Garage");
+        assertThat(notes.at("/0/attachment/fileName").asString()).isEqualTo("estimate.pdf");
+        assertThat(notes.at("/0/attachment/sizeBytes").asLong()).isEqualTo(1250);
+        assertThat(notes.at("/0/attachment/mediaType").asString()).isEqualTo("application/pdf");
     }
 }

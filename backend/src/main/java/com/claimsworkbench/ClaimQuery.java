@@ -24,7 +24,7 @@ class ClaimQuery {
             "reportedDate", "c.reportedDate", "updatedAt", "c.updatedAt");
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public ClaimPage list(String search, ClaimStatus status, Priority priority, String type,
+    public ClaimPage list(String search, ClaimStatus status, Priority priority, ClaimType type,
                           String sort, int page, int size) {
         String[] order = sort.split(",", -1);
         if (order.length != 2 || !COLUMNS.containsKey(order[0]) ||

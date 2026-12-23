@@ -1,6 +1,7 @@
 package com.claimsworkbench.persistence;
 
 import com.claimsworkbench.model.ClaimStatus;
+import com.claimsworkbench.model.ClaimType;
 import com.claimsworkbench.model.Priority;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -27,7 +28,7 @@ class ClaimPersistenceTest {
     @BeforeEach
     void createClaim() {
         em.persist(adjuster);
-        claim = new ClaimEntity("CLM-1", "POL-1", "Test Claimant", "Motor", null,
+        claim = new ClaimEntity("CLM-1", "POL-1", "Test Claimant", ClaimType.MOTOR, null,
                 date, date, ClaimStatus.APPROVED, Priority.HIGH, adjuster, new BigDecimal("10000.50"));
         em.persist(claim);
     }

@@ -30,7 +30,6 @@ class SampleClaims implements ApplicationRunner {
         var owner = adjusters.save(new AdjusterEntity("Meera Shah", "meera@example.org"));
         String[] names = {"Amit Sharma","Priya Rao","Neha Patel","Dev Singh","Sara Khan","Anil Kumar",
                 "Kiran Das","Arjun Roy","Leela Nair","Kabir Jain","Isha Gupta","Ravi Bose"};
-        String[] types = {"Motor", "Property", "Health"};
         var stages = ClaimStatus.values();
         for (int i = 0; i < names.length; i++) {
             var status = i < 6 ? stages[i] : stages[i % 3];
@@ -38,7 +37,7 @@ class SampleClaims implements ApplicationRunner {
             boolean rejected = status == ClaimStatus.REJECTED;
             var cost = BigDecimal.valueOf(rejected ? 0 : 50000 + i * 25000L);
             var claim = claims.save(new ClaimEntity("CLM-" + (1001+i), "POL-" + (3100+i), names[i],
-                    types[(i+i/3)%3], "Sample loss reported for assessment.", date, date.plusDays(1),
+                    i % 2 == 0 ? ClaimType.MOTOR : ClaimType.PROPERTY, "Sample loss reported for assessment.", date, date.plusDays(1),
                     status, Priority.values()[(i+i/3)%3], owner, cost));
             activities.save(new ClaimActivityEntity(claim, owner, "IMPORTED", null, status.name(), null));
             if (status == ClaimStatus.APPROVED || status == ClaimStatus.SETTLED || status == ClaimStatus.CLOSED) {

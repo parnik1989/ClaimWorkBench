@@ -11,6 +11,14 @@ import jakarta.validation.ConstraintViolationException;
 
 @RestController
 class ClaimsController implements ClaimsApi {
+    @InitBinder
+    void bindClaimType(org.springframework.web.bind.WebDataBinder binder) {
+        binder.registerCustomEditor(ClaimType.class, new java.beans.PropertyEditorSupport() {
+            @Override
+            public void setAsText(String text) { setValue(ClaimType.fromValue(text)); }
+        });
+    }
+
     private final ClaimQuery query;
     private final ClaimOperations operations;
 
@@ -20,7 +28,7 @@ class ClaimsController implements ClaimsApi {
     }
 
     public ResponseEntity<ClaimPage> listClaims(String search, ClaimStatus status, Priority priority,
-            String claimType, String sort, Integer page, Integer size) {
+            ClaimType claimType, String sort, Integer page, Integer size) {
         return ResponseEntity.ok(query.list(search, status, priority, claimType, sort, page, size));
     }
 

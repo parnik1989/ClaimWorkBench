@@ -1,6 +1,7 @@
 package com.claimsworkbench.persistence;
 
 import jakarta.persistence.*;
+import com.claimsworkbench.model.ClaimType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -24,7 +25,8 @@ public class ClaimEntity {
     private String claimantName;
 
     @Column(nullable = false, length = 60)
-    private String claimType;
+    @Enumerated(EnumType.STRING)
+    private ClaimType claimType;
 
     @Column(length = 2000)
     private String description;
@@ -71,7 +73,7 @@ public class ClaimEntity {
     public ClaimEntity(String claimNumber,
             String policyNumber,
             String claimantName,
-            String claimType,
+            ClaimType claimType,
             String description,
             LocalDate incidentDate,
             LocalDate reportedDate,
@@ -96,7 +98,7 @@ public class ClaimEntity {
     public String getClaimNumber() { return claimNumber; }
     public String getPolicyNumber() { return policyNumber; }
     public String getClaimantName() { return claimantName; }
-    public String getClaimType() { return claimType; }
+    public ClaimType getClaimType() { return claimType; }
     public String getDescription() { return description; }
     public LocalDate getIncidentDate() { return incidentDate; }
     public LocalDate getReportedDate() { return reportedDate; }
