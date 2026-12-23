@@ -4,7 +4,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { catchError, forkJoin, Observable, of } from 'rxjs';
-import { Claim, ClaimActivity, ClaimNote, ClaimsService, ClaimStatus, Payment } from './generated';
+import { AttachmentMetadata, Claim, ClaimActivity, ClaimNote, ClaimsService, ClaimStatus, Payment } from './generated';
 
 @Component({
   selector: 'app-details',
@@ -21,6 +21,8 @@ export class Details {
   readonly busy = signal(false);
   readonly amount = new FormControl('', {nonNullable:true});
   readonly text = new FormControl('', {nonNullable:true});
+  readonly repairer = new FormControl('', {nonNullable:true});
+  attachment?: AttachmentMetadata;
   readonly date = new FormControl('', {nonNullable:true});
   readonly labels: Record<string,string> = {
     UNDER_REVIEW:'Start review', APPROVED:'Approve', REJECTED:'Reject', CLOSED:'Close claim',
@@ -56,7 +58,15 @@ export class Details {
     this.amount.reset();
     this.text.reset();
     this.date.reset();
+    this.repairer.reset();
+    this.attachment = undefined;
     this.paymentKey = crypto.randomUUID();
+  }
+
+  recordMetadata(file?: File) {
+    this.attachment = file ? {
+      fileName: file.name, sizeBytes: file.size, mediaType: file.type || undefined
+    } : undefined;
   }
 
   submit(c: Claim) {
@@ -76,7 +86,10 @@ export class Details {
         });
         break;
       case 'ADD_NOTE':
-        request = this.api.addNote(c.id, {version, content:reason});
+        request = this.api.addNote(c.id, {
+          version, content:reason, repairerName:this.repairer.value.trim() || undefined,
+          attachment:this.attachment
+        });
         break;
       default:
         request = this.api.transition(c.id, {version, targetStatus:this.action as ClaimStatus, reason});

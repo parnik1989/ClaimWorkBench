@@ -11,6 +11,7 @@ import { Priority } from './priority';
 import { ClaimStatus } from './claimStatus';
 import { Adjuster } from './adjuster';
 import { ClaimFinancials } from './claimFinancials';
+import { ClaimType } from './claimType';
 
 
 export interface Claim {
@@ -18,7 +19,7 @@ export interface Claim {
     claimNumber: string;
     policyNumber: string;
     claimantName: string;
-    claimType: string;
+    claimType: ClaimType;
     description?: string;
     incidentDate: string;
     reportedDate: string;

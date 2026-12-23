@@ -29,6 +29,15 @@
           @if (action === 'RECORD_PAYMENT') {
             <label>Payment date<input type="date" [formControl]="date" required></label>
           }
+          @if (action === 'ADD_NOTE') {
+            <div class="note-fields">
+              <label>Repairer name (optional)<input [formControl]="repairer" maxlength="120"></label>
+              <label>Document (optional)
+                <input #documentInput type="file" (change)="recordMetadata(documentInput.files?.[0])">
+              </label>
+              <small>Only the file name, size and type are recorded. No file is uploaded or message sent.</small>
+            </div>
+          }
           <label>{{action === 'ADD_NOTE' ? 'Note' : action === 'RECORD_PAYMENT' ? 'Reference' : 'Reason'}}
             <input [formControl]="text" [required]="['ADD_NOTE','RECORD_PAYMENT','REVISE_ESTIMATE','REJECTED'].includes(action)"
               [attr.maxlength]="action === 'RECORD_PAYMENT' ? 100 : action === 'ADD_NOTE' ? 4000 : 1000">
@@ -48,7 +57,14 @@
       </section>
       <section><h2>Notes</h2>
         @for (n of h.notes; track n.id) {
-          <p>{{n.content}}<br>{{n.createdAt | date:'short'}}</p>
+          <p>
+            @if (n.repairerName) { <strong>Repairer · {{n.repairerName}}</strong><br> }
+            {{n.content}}<br>
+            @if (n.attachment; as file) {
+              Document · {{file.fileName}} ({{file.sizeBytes}} bytes{{file.mediaType ? ', ' + file.mediaType : ''}})<br>
+            }
+            <small>{{n.createdAt | date:'short'}}</small>
+          </p>
         } @empty { {{h.notes ? 'No notes yet' : 'Notes unavailable'}} }
       </section>
       <section><h2>Activity</h2>

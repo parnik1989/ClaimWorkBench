@@ -17,7 +17,7 @@
       [value]="filters['search'] || ''" (input)="searches.next($any($event.target).value)">
     @for (filter of [{key:'status', label:'statuses', options:statuses},
       {key:'priority', label:'priorities', options:priorities},
-      {key:'claimType', label:'types', options:['Motor','Property','Health']}]; track filter.key) {
+      {key:'claimType', label:'types', options:types}]; track filter.key) {
       <select [attr.aria-label]="filter.key" (change)="filterBy(filter.key, $any($event.target).value)">
         <option value="">All {{filter.label}}</option>
         @for (v of filter.options; track v) {

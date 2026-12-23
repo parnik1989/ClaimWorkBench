@@ -1,6 +1,14 @@
 # Claims Workbench
 
-Local Spring Boot and Angular claims demo with 12 synthetic claims and one simulated adjuster. Use sample data only. There is no authentication, payment processing, messaging or document processing.
+A local workbench for 12 synthetic Motor and Property claims with one simulated adjuster. Use sample data only.
+
+## Architecture, decisions and limitations
+
+- **Spring Boot monolith.** One backend keeps synchronous workflow changes, payment records and activity history in a single database transaction. Claim versions prevent stale writes.
+- **Contract-first API.** [OpenAPI YAML](openapi/openapi.yml) defines the Spring interfaces, Java DTOs and Angular client. Generate both sides from this contract to keep requests and responses aligned.
+- **In-memory H2.** The demo starts without a separate database. Restarting the backend discards all edits and restores six Motor and six Property claims.
+- **INR only.** Outstanding liability equals estimated cost minus recorded payments. No currency conversion or funds transfer occurs.
+- **Deferred integrations.** Notes can log repairer conversations and one document’s name, size and media type per note. File contents stay on the device. There is no upload, retrieval, scanning, image processing, email or SMS delivery. Authentication and external payment processing are out of scope.
 
 ## Prerequisites
 
@@ -32,7 +40,8 @@ Open [Claims Workbench](http://localhost:4200). The header checks [backend healt
 1. A fresh dashboard shows nine active claims and ₹17,25,000 outstanding. Search by claimant, policy or claim number. Use column headings to sort. Summary cards cover all filtered results across pages.
 2. Open CLM-1003. The estimate is ₹1,00,000 and the recorded payments total ₹25,000. Record an already completed payment of ₹123.45 with a date and reference. Expect ₹74,876.55 outstanding. Return to the dashboard to check the exposure change.
 3. Open CLM-1001, start review, revise its estimate with a reason and approve or reject it. Rejection releases the estimate. Approved claims can settle once fully paid. Closed claims are read-only.
-4. To see a conflict, open the same editable claim in two tabs. Add a note in one, then submit a change in the other. Refresh and review the latest figures before resubmitting.
+4. On an active claim, choose **Add note**. Record the conversation, optionally enter the repairer name and select a document. Confirm and check the note for the recorded metadata. This does not contact the repairer.
+5. To see a conflict, open the same editable claim in two tabs. Add a note in one, then submit a change in the other. Refresh and review the latest figures before resubmitting.
 
 ## API
 

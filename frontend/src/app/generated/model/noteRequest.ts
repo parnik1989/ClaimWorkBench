@@ -7,10 +7,13 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AttachmentMetadata } from './attachmentMetadata';
 
 
 export interface NoteRequest {
     content: string;
+    repairerName?: string;
+    attachment?: AttachmentMetadata;
     version: number;
 }
 

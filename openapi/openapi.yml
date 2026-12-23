@@ -12,7 +12,7 @@ paths:
         - {in: query, name: search, schema: {type: string, maxLength: 120}}
         - {in: query, name: status, schema: {$ref: '#/components/schemas/ClaimStatus'}}
         - {in: query, name: priority, schema: {$ref: '#/components/schemas/Priority'}}
-        - {in: query, name: claimType, schema: {type: string, maxLength: 60}}
+        - {in: query, name: claimType, schema: {$ref: '#/components/schemas/ClaimType'}}
         - {in: query, name: sort, schema: {type: string, default: 'updatedAt,desc', description: 'Column followed by comma and asc or desc'}}
         - {in: query, name: page, schema: {type: integer, minimum: 0, default: 0}}
         - {in: query, name: size, schema: {type: integer, minimum: 1, maximum: 100, default: 10}}
@@ -184,6 +184,9 @@ components:
     ClaimStatus:
       type: string
       enum: [OPEN, UNDER_REVIEW, APPROVED, REJECTED, SETTLED, CLOSED]
+    ClaimType:
+      type: string
+      enum: [Motor, Property]
     Priority:
       type: string
       enum: [LOW, MEDIUM, HIGH]
@@ -212,7 +215,7 @@ components:
         claimNumber: {type: string, maxLength: 40}
         policyNumber: {type: string, maxLength: 40}
         claimantName: {type: string, maxLength: 120}
-        claimType: {type: string, maxLength: 60}
+        claimType: {$ref: '#/components/schemas/ClaimType'}
         description: {type: string, maxLength: 2000}
         incidentDate: {type: string, format: date}
         reportedDate: {type: string, format: date}
@@ -235,6 +238,14 @@ components:
           pattern: '^(?!0\.00$)(0|[1-9][0-9]{0,16})\.[0-9]{2}$'
         paymentDate: {type: string, format: date}
         reference: {type: string, maxLength: 100}
+    AttachmentMetadata:
+      type: object
+      description: File information only. No file contents are transmitted or stored.
+      required: [fileName, sizeBytes]
+      properties:
+        fileName: {type: string, minLength: 1, maxLength: 255}
+        sizeBytes: {type: integer, format: int64, minimum: 0}
+        mediaType: {type: string, maxLength: 255}
     ClaimNote:
       type: object
       required: [id, claimId, authorId, content, createdAt]
@@ -243,6 +254,8 @@ components:
         claimId: *id
         authorId: *id
         content: {type: string, maxLength: 4000}
+        repairerName: {type: string, minLength: 1, maxLength: 120}
+        attachment: {$ref: '#/components/schemas/AttachmentMetadata'}
         createdAt: *timestamp
     ClaimActivity:
       type: object
@@ -302,6 +315,8 @@ components:
       required: [content, version]
       properties:
         content: {type: string, minLength: 1, maxLength: 4000}
+        repairerName: {type: string, minLength: 1, maxLength: 120}
+        attachment: {$ref: '#/components/schemas/AttachmentMetadata'}
         version: *version
     ApiProblem:
       type: object

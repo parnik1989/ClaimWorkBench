@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, EMPTY, startWith, Subject, switchMap, tap } from 'rxjs';
-import { ClaimPage, ClaimsService, ClaimStatus, Priority } from './generated';
+import { ClaimPage, ClaimsService, ClaimStatus, ClaimType, Priority } from './generated';
 
 registerLocaleData(enIN);
 
@@ -23,6 +23,7 @@ export class Dashboard {
   readonly data = signal<ClaimPage | null>(null);
   readonly loading = signal(false);
   readonly failed = signal(false);
+  readonly types = Object.values(ClaimType);
   readonly statuses = Object.values(ClaimStatus);
   readonly priorities = Object.values(Priority);
   readonly columns = [

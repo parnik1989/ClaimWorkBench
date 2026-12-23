@@ -47,3 +47,4 @@ label input { display:block; margin-top:4px; }
   .metrics section { padding:12px; }
   .metrics strong { font-size:17px; }
 }
+.note-fields { width: 100%; display: grid; gap: 10px; }

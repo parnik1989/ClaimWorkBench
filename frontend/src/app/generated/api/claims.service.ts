@@ -29,6 +29,8 @@ import { ClaimPage } from '../model/claimPage';
 // @ts-ignore
 import { ClaimStatus } from '../model/claimStatus';
 // @ts-ignore
+import { ClaimType } from '../model/claimType';
+// @ts-ignore
 import { EstimateRequest } from '../model/estimateRequest';
 // @ts-ignore
 import { NoteRequest } from '../model/noteRequest';
@@ -244,10 +246,10 @@ export class ClaimsService extends BaseService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: string, sort?: string, page?: number, size?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ClaimPage>;
-    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: string, sort?: string, page?: number, size?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClaimPage>>;
-    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: string, sort?: string, page?: number, size?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClaimPage>>;
-    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: string, sort?: string, page?: number, size?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: ClaimType, sort?: string, page?: number, size?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<ClaimPage>;
+    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: ClaimType, sort?: string, page?: number, size?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClaimPage>>;
+    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: ClaimType, sort?: string, page?: number, size?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClaimPage>>;
+    public listClaims(search?: string, status?: ClaimStatus, priority?: Priority, claimType?: ClaimType, sort?: string, page?: number, size?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
